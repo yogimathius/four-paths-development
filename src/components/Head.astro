@@ -44,3 +44,117 @@ const ogImage = new URL(image, site.url).href;
     if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   } catch {}
 </script>
+
+
+<template id="analytics-preferences">
+  <section class="analytics-preferences" aria-label="Analytics preferences">
+    <p>Allow Google Analytics to measure visits to Four Paths? <a href="/privacy">Site privacy</a></p>
+    <div>
+      <button type="button" data-analytics-choice="allow">Allow analytics</button>
+      <button type="button" data-analytics-choice="decline">Decline</button>
+    </div>
+    <p data-analytics-status role="status" hidden></p>
+  </section>
+</template>
+<script is:inline>
+  (() => {
+    if (location.hostname !== "fourpaths.ca" && location.hostname !== "www.fourpaths.ca") return;
+
+    const measurementId = "G-8RJFEDCSNY";
+    const choiceKey = "fourpaths-analytics";
+    const disabledKey = "ga-disable-" + measurementId;
+    const isPrivacyPage = /^\/privacy\/?$/.test(location.pathname);
+    let choice;
+    let started = false;
+
+    try {
+      choice = localStorage.getItem(choiceKey);
+    } catch {
+      return;
+    }
+
+    function startAnalytics() {
+      if (started || isPrivacyPage || /^\/apps\//.test(location.pathname)) return;
+      started = true;
+      window[disabledKey] = false;
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      gtag("js", new Date());
+      const referrer = document.referrer ? new URL(document.referrer) : null;
+      gtag("config", measurementId, {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        page_location: location.origin + location.pathname,
+        page_referrer: referrer ? referrer.origin : "",
+      });
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
+      document.head.append(script);
+    }
+
+    if (choice === "allow") startAnalytics();
+    if (choice && !isPrivacyPage) return;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const preferences = document.getElementById("analytics-preferences").content.firstElementChild.cloneNode(true);
+      const status = preferences.querySelector("[data-analytics-status]");
+      if (isPrivacyPage) {
+        status.hidden = false;
+        status.textContent = choice === "allow" ? "Analytics allowed." : "Analytics disabled.";
+        document.querySelector("main").append(preferences);
+      } else {
+        const skipLink = document.querySelector("body > .skip");
+        if (skipLink) skipLink.after(preferences);
+        else document.body.prepend(preferences);
+      }
+
+      preferences.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-analytics-choice]");
+        if (!button) return;
+        choice = button.dataset.analyticsChoice;
+        localStorage.setItem(choiceKey, choice);
+
+        if (choice === "allow") {
+          startAnalytics();
+        } else {
+          window[disabledKey] = true;
+          for (const name of ["_ga", "_ga_" + measurementId.slice(2)]) {
+            document.cookie = name + "=; Max-Age=0; Path=/";
+            document.cookie = name + "=; Max-Age=0; Path=/; Domain=fourpaths.ca";
+          }
+        }
+
+        if (isPrivacyPage) {
+          status.textContent = choice === "allow" ? "Analytics allowed." : "Analytics disabled.";
+        } else {
+          preferences.remove();
+        }
+      });
+    });
+  })();
+</script>
+<style>
+  .analytics-preferences {
+    background: var(--chip);
+    color: var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1rem;
+  }
+  .analytics-preferences p {
+    margin: 0;
+  }
+  .analytics-preferences button {
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.7rem;
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

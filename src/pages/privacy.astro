@@ -4,20 +4,27 @@ import { site } from "../site.config";
 const newsletterOn = Boolean(site.newsletter.username);
 ---
 
-<LegalLayout title="Website privacy policy" lastUpdated={new Date("2026-10-02")} summary="This website does not use cookies, analytics, or trackers. If you subscribe to the newsletter, your email address is held by our newsletter provider." description={`How ${site.url.replace("https://", "")} handles your information.`}>
+
+<LegalLayout title="Website privacy policy" lastUpdated={new Date("2026-11-30")} summary="Google Analytics is optional. You can change your choice on this page. If you subscribe to the newsletter, Buttondown holds your email address." description={`How ${site.url.replace("https://", "")} handles your information.`}>
   <p>
     This policy covers the {site.name} website at {site.url.replace("https://", "")}. Each app has its own privacy
     policy, linked from its page under <a href="/apps">Apps</a>.
   </p>
   <h2>What this website collects</h2>
   <ul>
-    <li>No cookies, analytics, advertising, or third-party tracking scripts.</li>
     <li>Fonts are served from this website, not from a font service.</li>
     <li>
       If you use the theme toggle, your choice of light or dark mode is saved in your browser's local storage. It
       never leaves your device.
     </li>
   </ul>
+  <h2>Optional site analytics</h2>
+  <p>
+    If you allow analytics, Google Analytics uses cookies to measure website visits. Google receives information such
+    as the page path, referring website, and browser and device details. We use these reports to understand which pages
+    people visit. Use the controls on this page to change your choice and clear the analytics cookies.
+  </p>
+  <p><a href="https://policies.google.com/technologies/partner-sites">How Google uses data from sites that use its services</a>.</p>
   <h2>Hosting</h2>
   <p>
     The website is hosted by Netlify. Like any web host, Netlify processes technical request data, such as IP address
@@ -32,3 +39,4 @@ const newsletterOn = Boolean(site.newsletter.username);
   <h2>Contact</h2>
   <p>Questions or requests: <a href={`mailto:${site.privacyEmail}`}>{site.privacyEmail}</a>.</p>
 </LegalLayout>
+

@@ -51,7 +51,7 @@
   status = 301
   force = true
 
-# Consolidate old file-format URLs onto the clean URLs used by the sitemap.
+# The specific legacy URLs reported in Search Console use permanent clean URLs.
 [[redirects]]
   from = "/index.html"
   to = "/"
@@ -59,19 +59,7 @@
   force = true
 
 [[redirects]]
-  from = "/:page.html"
-  to = "/:page"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/apps/:app/:document.html"
-  to = "/apps/:app/:document"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/journal/:post.html"
-  to = "/journal/:post"
+  from = "/apps/forge-5x5/delete-account.html"
+  to = "/apps/forge-5x5/delete-account"
   status = 301
   force = true

@@ -50,3 +50,16 @@
   to = "/journal/introducing-sadhana"
   status = 301
   force = true
+
+# The specific legacy URLs reported in Search Console use permanent clean URLs.
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/apps/forge-5x5/delete-account.html"
+  to = "/apps/forge-5x5/delete-account"
+  status = 301
+  force = true

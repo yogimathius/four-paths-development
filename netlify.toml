@@ -50,3 +50,28 @@
   to = "/journal/introducing-sadhana"
   status = 301
   force = true
+
+# Consolidate old file-format URLs onto the clean URLs used by the sitemap.
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/:page.html"
+  to = "/:page"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/apps/:app/:document.html"
+  to = "/apps/:app/:document"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/journal/:post.html"
+  to = "/journal/:post"
+  status = 301
+  force = true

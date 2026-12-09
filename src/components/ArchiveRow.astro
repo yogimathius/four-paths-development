@@ -1,0 +1,48 @@
+---
+import { longDate } from "../lib/reading";
+
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  date: Date;
+  /** Inline custom properties from pathStyle()/lensStyle(). */
+  accent?: string;
+  /** Project slug, used by the filter on the Notes page. */
+  project?: string;
+  /** Heading level for the title, so the row fits under whatever heading precedes the list. */
+  level?: 2 | 3;
+}
+const { href, title, description, date, accent, project, level = 2 } = Astro.props;
+const Heading = `h${level}` as const;
+---
+<li class="row-item" style={accent} data-project={project}>
+  <time datetime={date.toISOString()}>{longDate(date)}</time>
+  <div class="row-main">
+    <Heading><a class="stretch" href={href}>{title}</a></Heading>
+    <p>{description}</p>
+  </div>
+  <div class="row-side"><slot /></div>
+</li>
+<style>
+  .row-item { position: relative; display: grid; grid-template-columns: 10.5rem minmax(0, 1fr) 14rem; gap: 0.6rem 2.5rem; padding: 2.1rem 0 2.1rem 1.4rem; border-bottom: 1px solid var(--line); transition: background-color 0.25s; }
+  .row-item[hidden] { display: none; }
+  .row-item::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--lens, var(--line)); transform: scaleY(0.3); transform-origin: top; opacity: 0.55; transition: transform 0.3s ease, opacity 0.3s; }
+  .row-item:hover { background: color-mix(in srgb, var(--lens, var(--ink)) 7%, transparent); }
+  .row-item:hover::before, .row-item:focus-within::before { transform: scaleY(1); opacity: 1; }
+  time { padding-top: 0.55rem; font: 500 0.85rem/1.4 var(--body); color: var(--ink-muted); }
+  .row-main :is(h2, h3) { margin: 0 0 0.5rem; font-size: clamp(1.7rem, 2.7vw, 2.3rem); line-height: 1.1; }
+  .stretch { color: var(--ink); text-decoration: none; }
+  .stretch::after { content: ""; position: absolute; inset: 0; }
+  .stretch:focus-visible { outline: none; }
+  .row-item:has(.stretch:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  p { max-width: 58ch; margin: 0; color: var(--ink-soft); }
+  .row-side { display: grid; align-content: start; justify-items: start; gap: 0.7rem; padding-top: 0.5rem; font: 500 0.85rem/1.4 var(--body); color: var(--ink-muted); }
+  @media (max-width: 960px) {
+    .row-item { grid-template-columns: minmax(0, 1fr) auto; }
+    time { grid-column: 1 / -1; padding-top: 0; }
+    .row-side { grid-column: 1 / -1; grid-auto-flow: column; justify-content: start; align-items: center; gap: 1.2rem; padding-top: 0.4rem; }
+    .row-main { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .row-item, .row-item::before { transition: none; } }
+</style>

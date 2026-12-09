@@ -1,8 +1,9 @@
 ---
 import PageLayout from "../../layouts/PageLayout.astro";
-import PageHeader from "../../components/PageHeader.astro";
+import ArchiveRow from "../../components/ArchiveRow.astro";
 import { loadCatalog } from "../../lib/catalog";
-import { publishedPosts, formatDate } from "../../lib/journal";
+import { publishedPosts } from "../../lib/journal";
+import { pathStyle } from "../../lib/reading";
 import { PATH_INFO } from "../../lib/paths";
 import { site } from "../../site.config";
 
@@ -13,73 +14,49 @@ const appFor = (slug?: string) => apps.find((a) => a.id === slug);
 
 <PageLayout title="Journal archive" description="Archived app introductions and early studio writing from Four Paths. Current writing is in Notes.">
   <div class="wrap page">
-    <PageHeader eyebrow="Journal" title="Notes from the studio" lede="App introductions, launches, and what we're learning along the way." />
-    <div class="split">
-      <ul class="list">
-        {
-          posts.map((post) => {
-            const app = appFor(post.data.app);
-            return (
-              <li class="glass">
-                <p class="meta muted">
-                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-                  {app && (
-                    <span class={`chip path-${app.data.path} on-path`}>{PATH_INFO[app.data.path].label} · {app.data.name}</span>
-                  )}
-                </p>
-                <h2>
-                  <a href={`/journal/${post.id}`}>{post.data.title}</a>
-                </h2>
-                <p class="muted">{post.data.description}</p>
-              </li>
-            );
-          })
-        }
-      </ul>
-      <aside class="rail">
-        <div class="glass panel">
-          <h2>Current writing</h2>
-          <p>This Journal is an archive. New writing appears in <a href="/notes">Current Notes</a>.</p>
-          <p>RSS includes new Notes, not this archive.</p>
-          <p><a href="/rss.xml">Subscribe to Notes with RSS</a></p>
-        </div>
-        <div class="glass panel">
-          <h2>Say hello</h2>
-          <p>Questions or ideas about any of the apps: <a href={`mailto:${site.email}`}>{site.email}</a></p>
-        </div>
-      </aside>
-    </div>
+    <header class="head">
+      <h1>Notes from the studio</h1>
+      <div class="head-side">
+        <p class="lede">App introductions, launches, and what we're learning along the way.</p>
+        <p class="muted">This Journal is an archive. New writing appears in <a href="/notes">Current Notes</a>.</p>
+      </div>
+    </header>
+    <ol class="archive">
+      {
+        posts.map((post) => {
+          const app = appFor(post.data.app);
+          return (
+            <ArchiveRow href={`/journal/${post.id}`} title={post.data.title} description={post.data.description} date={post.data.date} accent={pathStyle(app?.data.path ?? "philosophy")}>
+              {app && <span class={`chip path-${app.data.path} on-path`}>{PATH_INFO[app.data.path].label} · {app.data.name}</span>}
+            </ArchiveRow>
+          );
+        })
+      }
+    </ol>
+    <aside class="foot">
+      <div>
+        <h2>Current writing</h2>
+        <p>RSS includes new Notes, not this archive.</p>
+        <p><a href="/rss.xml">Subscribe to Notes with RSS</a></p>
+      </div>
+      <div>
+        <h2>Say hello</h2>
+        <p>Questions or ideas about any of the apps: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+    </aside>
   </div>
 </PageLayout>
 
 <style>
-  .list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 1rem;
-  }
-  li {
-    padding: 1.4rem 1.5rem;
-  }
-  .meta {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    flex-wrap: wrap;
-    font-size: 0.85rem;
-    margin: 0;
-  }
-  h2 {
-    font-size: 1.4rem;
-    margin: 0.5rem 0 0.4rem;
-  }
-  li h2 a {
-    color: var(--ink);
-    text-decoration: none;
-  }
-  li > p:last-child {
-    margin: 0;
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); align-items: end; gap: 1.5rem 4rem; padding: 1rem 0 3rem; }
+  .head h1 { max-width: 12ch; margin: 0; font-size: clamp(3.2rem, 8vw, 7rem); line-height: 0.92; letter-spacing: -0.05em; }
+  .head-side { display: grid; gap: 0.9rem; padding-bottom: 0.5rem; }
+  .head-side p { margin: 0; }
+  .archive { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 4rem; margin-top: 5rem; padding-top: 2.5rem; border-top: 1px solid var(--line); }
+  .foot h2 { margin: 0 0 0.7rem; font: 600 0.9rem/1.35 var(--body); letter-spacing: 0; }
+  .foot p { margin: 0 0 0.5rem; max-width: 44ch; }
+  @media (max-width: 960px) {
+    .head, .foot { grid-template-columns: 1fr; }
   }
 </style>

@@ -2,15 +2,148 @@
 import { getCollection } from "astro:content";
 import PageLayout from "../../layouts/PageLayout.astro";
 import LensTags from "../../components/LensTags.astro";
+import RouteLines from "../../components/RouteLines.astro";
+import ArchiveRow from "../../components/ArchiveRow.astro";
+import { workBySlug } from "../../lib/studio";
+import { lensStyle, longDate, readingMinutes } from "../../lib/reading";
+
 const notes = (await getCollection("notes")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const [latest, ...earlier] = notes;
+// Every note belongs to a project, so the project is what readers can actually filter by.
+const projects = [...new Set(notes.map((n) => n.data.project).filter((p): p is string => Boolean(p)))].flatMap((slug) => {
+  const found = workBySlug(slug);
+  return found ? [{ slug, name: found.name, premise: found.premise, count: notes.filter((n) => n.data.project === slug).length }] : [];
+});
+const plural = (n: number) => `${n} ${n === 1 ? "note" : "notes"}`;
 ---
 <PageLayout title="Notes" description="Working ideas on software, practice, agency, families and the making of Four Paths projects.">
   <div class="wrap page">
-    <header class="notebook-head"><div><h1>The notebook.</h1><p class="lede">Decisions, discoveries and ideas from the work.</p></div><a class="text-link" href="/rss.xml">Follow via RSS</a></header>
-    <div class="notes-list">{notes.map((note) => <article class="note"><div><time datetime={note.data.date.toISOString()}>{note.data.date.toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time><h2><a href={`/notes/${note.id}`}>{note.data.title}</a></h2><p>{note.data.description}</p><LensTags tags={note.data.lenses} /></div></article>)}</div>
+    <header class="head">
+      <h1>The notebook.</h1>
+      <div class="head-side">
+        <p class="lede">Decisions, discoveries and ideas from the work.</p>
+        <a class="text-link" href="/rss.xml">Follow via RSS</a>
+      </div>
+    </header>
+
+    <div class="threads" role="group" aria-label="Show notes about one project" hidden>
+      {projects.map((p) => (
+        <button type="button" class="thread" data-project={p.slug} aria-pressed="false">
+          <span class="thread-verb">{p.name}</span>
+          <span class="thread-desc">{p.premise}</span>
+          <span class="thread-count">{plural(p.count)}</span>
+        </button>
+      ))}
+    </div>
+    <p class="filter-status" role="status" aria-live="polite" hidden></p>
+
+    {latest && (
+      <article class="lead" style={lensStyle(latest.data.lenses[0])} data-project={latest.data.project}>
+        <div class="lead-copy">
+          <p class="meta"><time datetime={latest.data.date.toISOString()}>{longDate(latest.data.date)}</time><span>{readingMinutes(latest.body)} min read</span></p>
+          <h2><a class="stretch" href={`/notes/${latest.id}`}>{latest.data.title}</a></h2>
+          <p class="lead-desc">{latest.data.description}</p>
+          <LensTags tags={latest.data.lenses} />
+        </div>
+        <div class="lead-route"><RouteLines lit={latest.data.lenses} /></div>
+      </article>
+    )}
+
+    {earlier.length > 0 && (
+      <section class="archive-wrap" aria-labelledby="earlier-title">
+        <div class="archive-head"><h2 id="earlier-title">Earlier notes</h2></div>
+        <ol class="archive">
+          {earlier.map((note) => (
+            <ArchiveRow level={3} href={`/notes/${note.id}`} title={note.data.title} description={note.data.description} date={note.data.date} accent={lensStyle(note.data.lenses[0])} project={note.data.project}>
+              <LensTags tags={note.data.lenses} />
+              <span>{readingMinutes(note.body)} min read</span>
+            </ArchiveRow>
+          ))}
+        </ol>
+      </section>
+    )}
+    <p class="no-match" hidden>No notes on this project yet.</p>
+
     <div class="ending"><p>The ideas behind the apps, and what happens when they meet real life.</p><a class="text-link" href="/work">Explore the work →</a></div>
   </div>
 </PageLayout>
+
 <style>
-  .notebook-head{display:flex;justify-content:space-between;align-items:end;gap:2rem;padding:1rem 0 2.5rem}.notebook-head h1{font-size:clamp(3rem,5vw,4.5rem)}.notebook-head .lede{margin:0}.notebook-head>a{flex-shrink:0;font-size:.85rem;margin-bottom:.3rem}@media(max-width:600px){.notebook-head{align-items:start;flex-direction:column;gap:1rem}} .page-head{padding-bottom:4rem}.page-head h1{margin:.7rem 0 1.2rem}.page-head h1 em{font-weight:400;color:var(--ink-soft)}.notes-list{border-top:1px solid var(--line)}.note{display:grid;grid-template-columns:1fr;gap:2rem;padding:2.6rem 0;border-bottom:1px solid var(--line)}.note-number{font:.75rem var(--mono);color:var(--ink-muted)}.note time{font:.72rem var(--mono);color:var(--ink-muted);text-transform:uppercase;letter-spacing:.07em}.note h2{font-size:clamp(2rem,4vw,3.3rem);margin:.5rem 0}.note h2 a{color:var(--ink);text-decoration:none}.note p{color:var(--ink-soft);max-width:60ch}.note .lens-tags{margin-top:1.3rem}.ending{display:flex;justify-content:space-between;gap:2rem;padding:4rem 0}.ending p{color:var(--ink-soft)}@media(max-width:600px){.note{grid-template-columns:1fr;gap:.5rem}.ending{display:block}}
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); align-items: end; gap: 1.5rem 4rem; padding: 1rem 0 3rem; }
+  .head h1 { font-size: clamp(3.6rem, 10vw, 8.4rem); line-height: 0.9; letter-spacing: -0.05em; margin: 0; }
+  .head-side { display: grid; gap: 1rem; justify-items: start; padding-bottom: 0.6rem; }
+  .head-side .lede { margin: 0; }
+
+  .threads { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); border-block: 1px solid var(--line); margin-bottom: 2.5rem; }
+  .threads[hidden], .filter-status[hidden], .no-match[hidden], .lead[hidden], .archive-wrap[hidden] { display: none; }
+  .thread { position: relative; display: grid; align-content: start; gap: 0.35rem; padding: 1.3rem 1.4rem 1.4rem; background: none; border: 0; border-right: 1px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background-color 0.25s; }
+    .thread::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--ink); opacity: 0.18; transition: opacity 0.25s; }
+  .thread:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .thread:hover::before, .thread[aria-pressed="true"]::before { opacity: 1; }
+  .thread[aria-pressed="true"] { background: var(--surface); }
+  .thread-verb { font: 430 1.8rem/1.1 var(--display); letter-spacing: -0.03em; }
+  .thread-desc { color: var(--ink-soft); font-size: 0.9rem; line-height: 1.45; }
+  .thread-count { margin-top: 0.3rem; color: var(--ink-muted); font: 500 0.82rem/1.3 var(--body); }
+  .filter-status { margin: -1.4rem 0 1.6rem; color: var(--ink-muted); font-size: 0.9rem; }
+
+  .lead { position: relative; display: grid; align-content: space-between; gap: 2.5rem; min-height: 27rem; padding: clamp(1.6rem, 4vw, 3.4rem) clamp(1.6rem, 4vw, 3.4rem) 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--lens) 45%, var(--line)); border-radius: 10px; background: linear-gradient(165deg, color-mix(in srgb, var(--lens) 16%, var(--surface)), var(--surface) 75%); }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; margin: 0 0 1.2rem; font: 500 0.85rem/1.4 var(--body); color: var(--ink-muted); }
+  .lead h2 { max-width: 14ch; margin: 0 0 1.1rem; font-size: clamp(2.7rem, 5.6vw, 5.2rem); line-height: 1; }
+  .stretch { color: var(--ink); text-decoration: none; }
+  .stretch::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .stretch:focus-visible { outline: none; }
+  .lead:has(.stretch:focus-visible) { outline: 2px solid var(--focus); outline-offset: 4px; }
+  .lead-desc { max-width: 42ch; margin: 0 0 1.5rem; color: var(--ink-soft); font-size: 1.15rem; line-height: 1.55; }
+  .lead-route { margin-inline: calc(clamp(1.6rem, 4vw, 3.4rem) * -1); }
+
+  .archive-wrap { margin-top: 5rem; }
+  .archive-head { margin-bottom: 1.2rem; }
+  .archive-head h2 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.4rem); }
+  .archive { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+
+  .no-match { margin: 3rem 0; color: var(--ink-muted); }
+  .ending { display: flex; justify-content: space-between; gap: 2rem; padding: 5rem 0 2rem; }
+  .ending p { margin: 0; color: var(--ink-soft); }
+
+  @media (max-width: 960px) {
+    .head { grid-template-columns: 1fr; }
+    .thread { border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 600px) {
+    .lead { min-height: 0; }
+    .lead h2 { max-width: none; }
+    .ending { display: block; }
+    .ending a { display: inline-block; margin-top: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .thread, .thread::before { transition: none; } }
 </style>
+
+<script>
+  // Progressive enhancement: without scripting every note is already listed, so the filter stays hidden.
+  const bar = document.querySelector<HTMLElement>(".threads");
+  const status = document.querySelector<HTMLElement>(".filter-status");
+  const empty = document.querySelector<HTMLElement>(".no-match");
+  const wrap = document.querySelector<HTMLElement>(".archive-wrap");
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".thread")];
+  const items = [...document.querySelectorAll<HTMLElement>(".lead[data-project], .row-item[data-project]")];
+  if (bar && status && empty && buttons.length) {
+    bar.hidden = false;
+    let active: string | null = null;
+    const apply = () => {
+      for (const item of items) item.hidden = active !== null && item.dataset.project !== active;
+      for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.project === active));
+      const shown = items.filter((i) => !i.hidden).length;
+      if (wrap) wrap.hidden = !wrap.querySelector(".row-item:not([hidden])");
+      empty.hidden = shown > 0;
+      status.hidden = active === null;
+      const label = buttons.find((b) => b.dataset.project === active)?.querySelector(".thread-verb")?.textContent ?? "";
+      status.textContent = active === null ? "" : `Showing ${shown} ${shown === 1 ? "note" : "notes"} about ${label}. Select it again to show all.`;
+    };
+    for (const b of buttons) {
+      b.addEventListener("click", () => {
+        active = active === b.dataset.project ? null : (b.dataset.project ?? null);
+        apply();
+      });
+    }
+  }
+</script>

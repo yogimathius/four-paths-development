@@ -1,0 +1,35 @@
+---
+import { lenses, type Lens } from "../lib/studio";
+import { lensColor } from "../lib/reading";
+
+interface Props { lit?: Lens[] }
+const { lit = [] } = Astro.props;
+const order: Lens[] = ["build", "create", "question", "ground"];
+const ys = [24, 62, 100, 138];
+---
+<div class="route-wrap">
+  <svg class="route" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    {order.map((lens, i) => (
+      <path class:list={["line", lit.includes(lens) && "lit"]} d={`M0 80 C 230 80, 250 ${ys[i]}, 470 ${ys[i]} S 800 ${ys[i]}, 1000 ${ys[i]}`} pathLength="1" style={`stroke: var(--${lensColor[lens]}); color: var(--${lensColor[lens]})`} />
+    ))}
+  </svg>
+  <ul class="stops" aria-hidden="true">
+    {order.map((lens, i) => (
+      <li class:list={[lit.includes(lens) && "lit"]} style={`top: ${ys[i] - 22}px; color: var(--${lensColor[lens]})`}>{lenses[lens].verb}</li>
+    ))}
+  </ul>
+</div>
+<style>
+  .route-wrap { position: relative; }
+  .route { display: block; width: 100%; height: 160px; }
+  .line { fill: none; stroke-width: 1.5; stroke-linecap: round; opacity: 0.2; }
+  .line.lit { stroke-width: 3.5; opacity: 1; filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 55%, transparent)); }
+  .stops { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+  .stops li { position: absolute; right: 1.1rem; font: 500 0.8rem/1 var(--body); opacity: 0.4; }
+  .stops li.lit { opacity: 1; font-weight: 650; }
+  @media (max-width: 600px) { .stops li { right: 0.7rem; font-size: 0.72rem; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .line.lit { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.8s 0.15s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+</style>

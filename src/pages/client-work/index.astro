@@ -1,15 +1,15 @@
 ---
 import { Image } from "astro:assets";
 import PageLayout from "../../layouts/PageLayout.astro";
-import { capabilities, clientProjects } from "../../lib/clients";
+import { capabilities, clientProjects, principles } from "../../lib/clients";
 import CopyEmail from "../../components/CopyEmail.astro";
 import { site } from "../../site.config";
 
 const inquiry = `mailto:${site.email}?subject=${encodeURIComponent("Project inquiry")}&body=${encodeURIComponent("Hi! I'd like to talk about a website or app. Here is the project and the address of the current site, if there is one: ")}`;
 ---
-<PageLayout title="Client work" description="Websites and apps Four Paths has modernized for local businesses, with the migrations, content tools and tests behind them.">
+<PageLayout title="Client work" description="Websites and apps Four Paths has built and modernized for local businesses and organizations, and how an engagement with Four Paths works.">
   <div class="wrap page">
-    <header class="client-intro"><div><h1>Sites that people<br />can keep running.</h1></div><div><p class="lede">A better website. An editor your team can use. Software that makes the day a little easier.</p><p>Four Paths builds and modernizes websites and apps for small businesses and mission-aligned organizations.</p><a class="button-link" href="#start">Talk about your project</a></div></header>
+    <header class="client-intro"><div><h1>Sites that people<br />can keep running.</h1></div><div><p class="lede">A better website. An editor your team can use. Software that makes the day a little easier.</p><p>Four Paths builds and modernizes websites, apps and tools for small businesses, nonprofits and mission-aligned organizations.</p><a class="button-link" href="#start">Talk about your project</a></div></header>
     <div class="client-list">
       {clientProjects.map((project, index) => <article class="client-row">
         <a class="client-art" href={`/client-work/${project.slug}`} aria-label={`Read the ${project.name} case study`}>
@@ -28,8 +28,13 @@ const inquiry = `mailto:${site.email}?subject=${encodeURIComponent("Project inqu
     </div>
 
     <section class="offer" aria-labelledby="offer-title">
-      <div><span class="overline">Working together</span><h2 id="offer-title">What we take on.</h2><p>We work with organizations in wellbeing, education, creativity, community and contemplative practice, as well as local businesses like the ones above.</p><p class="lede">The same habits that shape our own apps apply to client work: start from the real routine, change as little as the problem needs, and leave the business able to run it.</p></div>
+      <div><span class="overline">Working together</span><h2 id="offer-title">What we take on.</h2><p>We work with nonprofits, public-interest organizations and teams in wellbeing, education, creativity, community and contemplative practice, as well as local businesses like the ones above.</p><p class="lede">The same habits that shape our own apps apply to client work: start from the real routine, change as little as the problem needs, and leave the organization able to run it.</p></div>
       <ul class="capabilities">{capabilities.map((item) => <li><h3>{item.title}</h3><p>{item.body}</p></li>)}</ul>
+    </section>
+
+    <section id="how-we-work" class="how" aria-labelledby="how-title">
+      <div><span class="overline">How we work</span><h2 id="how-title">What you can expect.</h2><p>Four Paths is led by <a href="/about#founder">its founder</a>, a senior software engineer formerly at Shopify, who does the engineering himself.</p></div>
+      <ul class="principles">{principles.map((item) => <li><h3>{item.title}</h3><p>{item.body}</p></li>)}</ul>
     </section>
 
     <section id="start" class="start" aria-labelledby="start-title">
@@ -37,7 +42,7 @@ const inquiry = `mailto:${site.email}?subject=${encodeURIComponent("Project inqu
       <div>
         <ol class="steps"><li><strong>What you have today.</strong> The address of the current site or app, if there is one.</li><li><strong>What is not working,</strong> or what it should do next.</li><li><strong>Who keeps it current,</strong> and roughly when you would like to move.</li></ol>
         <p class="reach"><CopyEmail /></p>
-        <p class="small">Your message goes directly to the person doing the work. Tell us what you have in mind and we’ll take it from there.</p>
+        <p class="small">Your message goes directly to the person doing the work. Tell us what you have in mind and we’ll take it from there. References from both clients above are available on request.</p>
         <p><a class="button-link" href={inquiry}>Start a conversation ↗</a></p>
       </div>
     </section>
@@ -58,6 +63,7 @@ const inquiry = `mailto:${site.email}?subject=${encodeURIComponent("Project inqu
   .offer{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,6vw,6rem);padding:5rem 0;border-bottom:1px solid var(--line)}
   .offer h2{margin:.5rem 0 1rem}
   .capabilities{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2rem 2.5rem}.capabilities h3{font-size:1.45rem;margin-bottom:.4rem}.capabilities p{color:var(--ink-soft);margin:0}
+  .how{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,6vw,6rem);padding:5rem 0;border-bottom:1px solid var(--line)}.how h2{margin:.5rem 0 1rem}.how>div>p{color:var(--ink-soft)}.principles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2rem 2.5rem}.principles h3{font-size:1.45rem;margin-bottom:.4rem}.principles p{color:var(--ink-soft);margin:0}@media(max-width:850px){.how,.principles{grid-template-columns:1fr}}
   .start{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,6vw,6rem);padding:5rem 0 6rem}.start h2{margin:.5rem 0 0}.steps{margin:0 0 1.6rem;padding-left:1.2rem;color:var(--ink-soft)}.steps li{margin:.5rem 0}.steps strong{color:var(--ink)}.reach{margin:0 0 .8rem}.small{font-size:.9rem;color:var(--ink-muted);max-width:52ch}@media(max-width:850px){.start{grid-template-columns:1fr;gap:1.4rem;padding:3.5rem 0 4rem}}
   @media(max-width:850px){.client-row,.offer{grid-template-columns:1fr}.capabilities{grid-template-columns:1fr}}
   @media(max-width:700px){.client-row{padding:2.2rem 0}}

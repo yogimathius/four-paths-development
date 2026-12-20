@@ -156,7 +156,35 @@ export const capabilities = [
     body: "Roles, invitations and safe defaults for sites where more than one person needs to make changes.",
   },
   {
-    title: "Apps and tools",
-    body: "Mobile and web products built the same way as our own: small, tested and honest about what they do.",
+    title: "Apps, tools and careful AI",
+    body: "Mobile and web products built the same way as our own: small, tested and honest about what they do. AI only where it earns its place, with people making the decisions.",
+  },
+] as const;
+
+/** How an engagement runs. Keep these in step with what proposals promise. */
+export const principles = [
+  {
+    title: "Discovery comes first",
+    body: "Time with the people who will use and look after the system, before anything is built, so the plan rests on how the work really happens.",
+  },
+  {
+    title: "Phases with clear scope",
+    body: "Work is scoped in phases, each with a written list of what it delivers and an agreed fee, so you always know what comes next and what it costs.",
+  },
+  {
+    title: "You own what is built",
+    body: "Code, designs, documentation and data belong to you. Where possible, hosting, domain and repository accounts sit in your name, and our access is yours to grant and remove.",
+  },
+  {
+    title: "Built for your staff",
+    body: "Editors, roles and handover shaped around the people who keep the system current, so day-to-day changes never wait on a developer.",
+  },
+  {
+    title: "Accessible and tested",
+    body: "Interfaces are built for keyboard and screen-reader use and checked before launch, with automated tests so later changes don't quietly break them.",
+  },
+  {
+    title: "Honest about AI and data",
+    body: "Where AI is used, the provider does not train on your data, the model sits behind an interface you can swap, and nothing sensitive is copied off your systems.",
   },
 ] as const;

@@ -7,12 +7,14 @@ export const site = {
   /** Set to null to remove the founder line everywhere. */
   founderName: "Mathius Johnson" as string | null,
   country: "Canada",
+  /** Shown in the footer and on About so a reader can place the studio. */
+  location: "Squamish, British Columbia",
   email: "info@fourpaths.ca",
   privacyEmail: "info@fourpaths.ca",
   url: "https://fourpaths.ca",
   tagline: "Independent Product Studio",
   description:
-    "Four Paths is an independent product studio in Canada. Maker of Sadhana, a Hatha yoga app with spoken guidance, and builder of websites and apps for local businesses.",
+    "Four Paths is an independent product studio in Canada. Maker of Sadhana, a Hatha yoga app with spoken guidance, and builder of websites, apps and tools for local businesses and mission-driven organizations.",
   /** Leave username empty until the Buttondown account exists; the form hides itself. */
   newsletter: { provider: "buttondown" as const, username: "" },
 };

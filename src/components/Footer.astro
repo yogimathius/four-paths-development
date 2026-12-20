@@ -6,7 +6,7 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-top"><div><Wordmark size={25} /><p>Independent software.<br />Care for the work that matters.</p></div><div class="footer-contact"><span>Have something in mind?</span><a href={`mailto:${site.email}?subject=Project%20inquiry`}>{site.email}<span aria-hidden="true">↗</span></a></div></div>
-    <div class="footer-bottom"><p>© {year} {site.name}<span>Made in {site.country}</span></p><nav aria-label="Footer"><a href="/work">Products</a><a href="/client-work">Client work</a><a href="/notes">Notes</a><a href="/now">Now</a><a href="/about">About</a><a href="/press">Press</a><a href="/privacy">Site privacy</a></nav></div>
+    <div class="footer-bottom"><p>© {year} {site.name}<span>{site.location}, {site.country}</span></p><nav aria-label="Footer"><a href="/work">Products</a><a href="/client-work">Client work</a><a href="/notes">Notes</a><a href="/now">Now</a><a href="/about">About</a><a href="/press">Press</a><a href="/privacy">Site privacy</a></nav></div>
   </div>
 </footer>
 <style>

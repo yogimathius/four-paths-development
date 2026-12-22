@@ -5,9 +5,23 @@ import { capabilities, clientProjects, principles } from "../../lib/clients";
 import CopyEmail from "../../components/CopyEmail.astro";
 import { site } from "../../site.config";
 
+const areaList = `${site.serviceAreas.slice(0, -1).join(", ")} and ${site.serviceAreas.at(-1)}`;
+const serviceSchema = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": `${site.url}/#business`,
+  name: site.legalName,
+  url: site.url,
+  email: site.email,
+  description: "Website design, development, maintenance and search setup for businesses and organizations in Squamish and the Sea to Sky corridor, in person or remote.",
+  address: { "@type": "PostalAddress", addressLocality: "Squamish", addressRegion: "BC", addressCountry: "CA" },
+  areaServed: site.serviceAreas.map((name) => ({ "@type": "City", name })),
+  knowsAbout: ["Website design", "Website maintenance", "Search engine optimization", "Web applications"],
+};
 const inquiry = `mailto:${site.email}?subject=${encodeURIComponent("Project inquiry")}&body=${encodeURIComponent("Hi! I'd like to talk about a website or app. Here is the project and the address of the current site, if there is one: ")}`;
 ---
-<PageLayout title="Client work" description="Websites and apps Four Paths has built and modernized for local businesses and organizations, and how an engagement with Four Paths works.">
+<PageLayout title="Client work" description="Websites and apps Four Paths has built and modernized for local businesses and organizations in Squamish and the Sea to Sky corridor, and how an engagement with Four Paths works.">
+  <script type="application/ld+json" set:html={JSON.stringify(serviceSchema)} />
   <div class="wrap page">
     <header class="client-intro"><div><h1>Sites that people<br />can keep running.</h1></div><div><p class="lede">A better website. An editor your team can use. Software that makes the day a little easier.</p><p>Four Paths builds and modernizes websites, apps and tools for small businesses, nonprofits and mission-aligned organizations.</p><a class="button-link" href="#start">Talk about your project</a></div></header>
     <div class="client-list">
@@ -30,6 +44,15 @@ const inquiry = `mailto:${site.email}?subject=${encodeURIComponent("Project inqu
     <section class="offer" aria-labelledby="offer-title">
       <div><span class="overline">Working together</span><h2 id="offer-title">What we take on.</h2><p>We work with nonprofits, public-interest organizations and teams in wellbeing, education, creativity, community and contemplative practice, as well as local businesses like the ones above.</p><p class="lede">The same habits that shape our own apps apply to client work: start from the real routine, change as little as the problem needs, and leave the organization able to run it.</p></div>
       <ul class="capabilities">{capabilities.map((item) => <li><h3>{item.title}</h3><p>{item.body}</p></li>)}</ul>
+    </section>
+
+    <section id="where-we-work" class="where" aria-labelledby="where-title">
+      <div><span class="overline">Where we work</span><h2 id="where-title">Based in Squamish.</h2></div>
+      <div>
+        <p class="lede">Four Paths works with businesses across the Sea to Sky corridor and the North Shore, and we're happy to meet in person.</p>
+        <p>We serve {areaList}. Discovery sessions, walkthroughs and handover training can happen at your place of business; everything else works just as well remotely, and we take on projects further afield the same way.</p>
+        <ul class="areas" aria-label="Areas we serve in person">{site.serviceAreas.map((area) => <li>{area}</li>)}</ul>
+      </div>
     </section>
 
     <section id="how-we-work" class="how" aria-labelledby="how-title">
@@ -63,6 +86,7 @@ const inquiry = `mailto:${site.email}?subject=${encodeURIComponent("Project inqu
   .offer{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,6vw,6rem);padding:5rem 0;border-bottom:1px solid var(--line)}
   .offer h2{margin:.5rem 0 1rem}
   .capabilities{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2rem 2.5rem}.capabilities h3{font-size:1.45rem;margin-bottom:.4rem}.capabilities p{color:var(--ink-soft);margin:0}
+  .where{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,6vw,6rem);padding:5rem 0;border-bottom:1px solid var(--line)}.where h2{margin:.5rem 0 0}.where p{color:var(--ink-soft);max-width:56ch}.areas{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:1.2rem 0 0}.areas li{border:1px solid var(--line);border-radius:2px;padding:.2rem .55rem;font:600 .72rem/1.5 var(--mono);color:var(--ink-soft)}@media(max-width:850px){.where{grid-template-columns:1fr;gap:1.4rem;padding:3.5rem 0}}
   .how{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,6vw,6rem);padding:5rem 0;border-bottom:1px solid var(--line)}.how h2{margin:.5rem 0 1rem}.how>div>p{color:var(--ink-soft)}.principles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2rem 2.5rem}.principles h3{font-size:1.45rem;margin-bottom:.4rem}.principles p{color:var(--ink-soft);margin:0}@media(max-width:850px){.how,.principles{grid-template-columns:1fr}}
   .start{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,6vw,6rem);padding:5rem 0 6rem}.start h2{margin:.5rem 0 0}.steps{margin:0 0 1.6rem;padding-left:1.2rem;color:var(--ink-soft)}.steps li{margin:.5rem 0}.steps strong{color:var(--ink)}.reach{margin:0 0 .8rem}.small{font-size:.9rem;color:var(--ink-muted);max-width:52ch}@media(max-width:850px){.start{grid-template-columns:1fr;gap:1.4rem;padding:3.5rem 0 4rem}}
   @media(max-width:850px){.client-row,.offer{grid-template-columns:1fr}.capabilities{grid-template-columns:1fr}}

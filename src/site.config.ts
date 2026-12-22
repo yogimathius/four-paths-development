@@ -9,6 +9,11 @@ export const site = {
   country: "Canada",
   /** Shown in the footer and on About so a reader can place the studio. */
   location: "Squamish, British Columbia",
+  /**
+   * Where the studio meets clients in person. Keep in step with the Google
+   * Business Profile's service areas so the two never disagree.
+   */
+  serviceAreas: ["Squamish", "Whistler", "Pemberton", "North Vancouver", "West Vancouver", "Vancouver"],
   email: "info@fourpaths.ca",
   privacyEmail: "info@fourpaths.ca",
   url: "https://fourpaths.ca",

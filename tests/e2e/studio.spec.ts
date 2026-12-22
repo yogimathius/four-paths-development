@@ -72,6 +72,20 @@ test("client work lists both projects and links to each live site", async ({ pag
   await expect(page.getByRole("link", { name: /Start a conversation/ })).toHaveAttribute("href", /^mailto:info@fourpaths\.ca\?subject=Project%20inquiry/);
 });
 
+test("client work says where the studio meets clients, in text and structured data", async ({ page }) => {
+  await page.goto("/client-work");
+  const where = page.locator("#where-we-work");
+  await expect(where.getByRole("heading", { name: "Based in Squamish." })).toBeVisible();
+  for (const area of ["Squamish", "Whistler", "Pemberton"]) {
+    await expect(where.getByRole("list", { name: "Areas we serve in person" }).getByText(area, { exact: true })).toBeVisible();
+  }
+  const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const business = schemas.map((text) => JSON.parse(text)).find((data) => data["@type"] === "ProfessionalService");
+  expect(business?.name).toBe("Four Paths");
+  expect(business?.address?.addressLocality).toBe("Squamish");
+  expect(business?.areaServed.map((area: { name: string }) => area.name)).toContain("Whistler");
+});
+
 test("client case studies tell the story and cite their sources", async ({ page }) => {
   await page.goto("/client-work/all-mountain-contracting");
   await expect(page.getByRole("heading", { name: "What it needed" })).toBeVisible();

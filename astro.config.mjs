@@ -9,7 +9,9 @@ export default defineConfig({
   output: "static",
   trailingSlash: "never",
   build: { format: "file" },
-  // Paused apps keep their store-facing legal pages, but their app page stays out of search.
-  integrations: [sitemap({ filter: (page) => !page.endsWith("/apps/forge-5x5") })],
+  // Hidden apps keep their store-facing legal pages, but their app page stays out of search.
+  integrations: [
+    sitemap({ filter: (page) => !["/apps/forge-5x5", "/apps/tiny-potion-shop"].some((path) => page.endsWith(path)) }),
+  ],
   markdown: { processor: unified({ remarkPlugins: [remarkSiteTokens] }) },
 });

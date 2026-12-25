@@ -6,6 +6,7 @@ const storeApps = [
   { slug: "sadhana", name: "Sadhana" },
   { slug: "life-atlas", name: "Life Atlas" },
   { slug: "forge-5x5", name: "Forge 5x5" },
+  { slug: "tiny-potion-shop", name: "Tiny Potion Shop" },
 ];
 
 for (const app of storeApps) {
@@ -83,4 +84,13 @@ test("only About and Press name the founder, and no page links the personal doma
   await expect(page.getByText("Four Paths is founded by Mathius")).toBeVisible();
   await page.goto("/press");
   await expect(page.getByText("Mathius Johnson").first()).toBeVisible();
+});
+
+test("Tiny Potion Shop has its store pages but is not announced", async ({ page }) => {
+  for (const path of ["/", "/apps"]) {
+    await page.goto(path);
+    await expect(page.getByText("Tiny Potion Shop"), path).toHaveCount(0);
+  }
+  await page.goto("/apps/tiny-potion-shop");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
